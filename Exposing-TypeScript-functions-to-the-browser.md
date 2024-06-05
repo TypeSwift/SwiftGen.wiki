@@ -89,7 +89,7 @@ const Main = () => {
 ```ts
 import { useEffect, useCallback } from 'react';
 
-const useExposeFunction = <T extends (...args: any[]) => void>(func: T) => {
+const useExpose = <T extends (...args: any[]) => void>(func: T) => {
   const memoizedFunc = useCallback(func, [func]);
 
   useEffect(() => {
@@ -101,7 +101,7 @@ const useExposeFunction = <T extends (...args: any[]) => void>(func: T) => {
   }, [memoizedFunc, func.name]);
 };
 
-export default useExposeFunction;
+export default useExpose;
 
 ```
 
@@ -120,35 +120,9 @@ const Main = () => {
     sendMessageToSwiftApp(`Message received from React app: ${message}`);
   };
 
-  useExposeFunction(sendMessageToReactWebApp);
+  useExpose(sendMessageToReactWebApp);
 }
 ```
 
-## Decorators
+# WebKit Message Handlers
 
-*Note: Will only work with classes.*
-
-**`exposed.ts`**
-
-```ts
-export function exposed(target: any, propertyKey: string, descriptor: PropertyDescriptor) {
-  if (typeof window !== 'undefined') {
-    (window as any)[propertyKey] = descriptor.value;
-  }
-}
-```
-
-**Usage**
-
-```ts
-declare global {
-  interface Window {
-    showCopilotSidebar: typeof HomePage.prototype.showCopilotSidebar;
-    hideCopilotSidebar: typeof HomePage.prototype.hideCopilotSidebar;
-    showCopilotPopup: typeof HomePage.prototype.showCopilotPopup;
-    hideCopilotPopup: typeof HomePage.prototype.hideCopilotPopup;
-    sendStatus: typeof HomePage.prototype.sendStatus;
-    sendMessageToReactWebApp: (message: string) => void;
-  }
-}
-```
