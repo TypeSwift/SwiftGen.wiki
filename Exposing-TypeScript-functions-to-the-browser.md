@@ -123,3 +123,32 @@ const Main = () => {
   useExposeFunction(sendMessageToReactWebApp);
 }
 ```
+
+## Decorators
+
+*Note: Will only work with classes.*
+
+**`exposed.ts`**
+
+```ts
+export function exposed(target: any, propertyKey: string, descriptor: PropertyDescriptor) {
+  if (typeof window !== 'undefined') {
+    (window as any)[propertyKey] = descriptor.value;
+  }
+}
+```
+
+**Usage**
+
+```ts
+declare global {
+  interface Window {
+    showCopilotSidebar: typeof HomePage.prototype.showCopilotSidebar;
+    hideCopilotSidebar: typeof HomePage.prototype.hideCopilotSidebar;
+    showCopilotPopup: typeof HomePage.prototype.showCopilotPopup;
+    hideCopilotPopup: typeof HomePage.prototype.hideCopilotPopup;
+    sendStatus: typeof HomePage.prototype.sendStatus;
+    sendMessageToReactWebApp: (message: string) => void;
+  }
+}
+```
