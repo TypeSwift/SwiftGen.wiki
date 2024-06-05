@@ -128,3 +128,31 @@ const Main = () => {
 
 *Note: Options are still being investigated.*
 
+```ts
+declare global {
+  interface Window {
+    webkit: {
+      someMessageHandler: {
+        sendStringToSwiftApp: (stringParam: string) => void;
+      };
+    };
+  }
+}
+
+
+const Main = () => {
+  const sendMessageToSwiftApp = (message: string) => {
+    if (
+      window.webkit &&
+      window.webkit.messageHandlers &&
+      window.webkit.messageHandlers.someMessageHandler
+    ) {
+      window.webkit.messageHandlers.someMessageHandler.sendStringToSwiftApp(message);
+    } else {
+      console.warn("Message handler 'someMessageHandler' is not available.");
+  }
+}
+```
+
+## Global Types & Utils
+
