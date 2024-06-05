@@ -11,18 +11,14 @@ declare global {
   interface Window {
     webkit: {
       messageHandlers: {
-        // Example 1
+        // Example 1: Send message to Swift app
         someMessageHandler: {
           someStringFunction: (someParam: string) => void;
         };
-        anotherMessageHandler: {
-          someBooleanFunction: (someParam: boolean) => void;
-        };
       };
     };
-    // Example 2
+    // Example 2: Receive message from Swift app
     sendMessageToReactWebApp: (message: string) => void; 
-    showReactSidebar: () => void;
   }
 }
 ```
@@ -32,30 +28,29 @@ Then, define the function body for each:
 **Example 1**
 
 ```ts
-const sendCallToSwiftApp = () => {
+const sendMessageToSwiftApp = (message: string) => {
   if (
     window.webkit &&
     window.webkit.messageHandlers &&
-    window.webkit.messageHandlers.someStringFunction
+    window.webkit.messageHandlers.someMessageHandler
   ) {
-    window.webkit.messageHandlers.someMessageHandler.someStringFunction(
-      'WebKit message handler received!'
+    window.webkit.messageHandlers.someMessageHandler.sendStringToSwiftApp(
+      message
     );
   } else {
     console.warn("Message handler 'someMessageHandler' is not available.");
   }
-}
-sendCallToSwiftApp()
+};
+sendMessageToSwiftApp('Hello from React!')
 ```
 
 **Example 2**
 
 ```ts
-const sendMessageToReactWebApp = useCallback(
-(message: string) => {
-  // do something with message
-  console.log('Message received from React app:', message);
-});
+const sendMessageToReactWebApp = useCallback((message: string) => {
+  console.log(`React received message from Swift app: ${message}`);
+  sendMessageToSwiftApp(`Message received from React app: ${message}`);
+}, []);
 
 useEffect(() => {
   window.sendMessageToReactWebApp = sendMessageToReactWebApp;
