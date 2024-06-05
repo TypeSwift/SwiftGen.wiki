@@ -57,5 +57,69 @@ useEffect(() => {
 }, [sendMessageToReactWebApp]);
 ```
 
-That's a lot of code. It sure would be nice if we could simplify a lot of this.
+That's a lot of code. It sure would be nice if we could simplify a lot of this. Let's see what our options are...
 
+# Exposing Functions
+
+We'll start with exposing functions.
+
+```ts
+declare global {
+  interface Window {
+    sendMessageToReactWebApp: (message: string) => void;
+  }
+}
+
+const Main = () => {
+  const sendMessageToReactWebApp = useCallback((message: string) => {
+    console.log(`React received message from Swift app: ${message}`);
+    sendMessageToSwiftApp(`Message received from React app: ${message}`);
+  }, []);
+
+  useEffect(() => {
+    window.sendMessageToReactWebApp = sendMessageToReactWebApp;
+  }, [sendMessageToReactWebApp]);
+}
+```
+
+## Hooks
+
+**`useExposeFunction.ts`**
+
+```ts
+import { useEffect, useCallback } from 'react';
+
+const useExposeFunction = <T extends (...args: any[]) => void>(func: T) => {
+  const memoizedFunc = useCallback(func, [func]);
+
+  useEffect(() => {
+    const functionName = func.name as keyof Window;
+    (window as any)[functionName] = memoizedFunc;
+    return () => {
+      delete (window as any)[functionName];
+    };
+  }, [memoizedFunc, func.name]);
+};
+
+export default useExposeFunction;
+
+```
+
+**Usage**
+
+```ts
+declare global {
+  interface Window {
+    sendMessageToReactWebApp: (message: string) => void;
+  }
+}
+
+const Main = () => {
+  const sendMessageToReactWebApp = (message: string) => {
+    console.log(`React received message from Swift app: ${message}`);
+    sendMessageToSwiftApp(`Message received from React app: ${message}`);
+  };
+
+  useExposeFunction(sendMessageToReactWebApp);
+}
+```
