@@ -105,7 +105,7 @@ export default useExpose;
 
 ```
 
-**Usage**
+### Usage
 
 ```ts
 declare global {
@@ -156,3 +156,65 @@ const Main = () => {
 
 ## Global Types & Utils
 
+**`src/types/global.d.ts`**
+
+```ts
+export {};
+
+export type AllHandlers = SomeHandlers & MoreHandlers;
+
+declare global {
+  interface Window {
+    webkit: {
+      messageHandlers: AllHandlers;
+    };
+  }
+}
+```
+
+**`src/types/someHandlers.d.ts`**
+
+```ts
+export interface SomeHandlers {
+  someMessageHandler: {
+    sendStringToSwiftApp: (stringParam: string) => void;
+  };
+  // ...
+}
+```
+
+**`src/types/moreHandlers.d.ts`**
+
+```ts
+export interface MoreHandlers {
+  anotherMessageHandler: {
+    anotherFunction: (boolParam: boolean) => void;
+  };
+  // ...
+}
+```
+
+**`src/app/utils/handlers.ts`**
+
+```ts
+import { AllHandlers } from '../../types/global';
+
+const isBrowser = typeof window !== 'undefined';
+
+const getHandlers = (): AllHandlers => {
+  if (isBrowser && window.webkit && window.webkit.messageHandlers) {
+    return window.webkit.messageHandlers as AllHandlers;
+  }
+  return {} as AllHandlers;
+};
+
+export const handlers: AllHandlers = getHandlers();
+```
+
+### Usage
+
+```ts
+const sendMessageToSwiftApp = (message: string) => {
+  handlers.someMessageHandler.sendStringToSwiftApp(message);
+}
+```
