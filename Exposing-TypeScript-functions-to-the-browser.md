@@ -126,3 +126,5 @@ const Main = () => {
 
 # WebKit Message Handlers
 
+*Note: Options are still being investigated.*
+
